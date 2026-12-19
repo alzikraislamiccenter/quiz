@@ -1,10 +1,10 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import type { Submission } from "@/lib/db";
+import { databaseUrl, type Submission } from "@/lib/db";
 
 // A persistent SQLite database makes local development usable without a hosted
-// Postgres account. Production always uses DATABASE_URL and Postgres.
-export const useLocalDb = !process.env.DATABASE_URL && process.env.NODE_ENV !== "production";
+// Postgres account. Production always uses a configured Postgres URL.
+export const useLocalDb = !databaseUrl() && process.env.NODE_ENV !== "production";
 
 let connection: any;
 

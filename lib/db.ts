@@ -2,9 +2,15 @@ import postgres from "postgres";
 
 let client: ReturnType<typeof postgres> | undefined;
 
+export function databaseUrl() {
+  const urls = [process.env.DATABASE_URL, process.env.NASHEED_QUIZ_DB_DATABASE_URL];
+  return urls.find((url) => /^postgres(?:ql)?:\/\//i.test(url ?? ""));
+}
+
 export function db() {
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
-  client ??= postgres(process.env.DATABASE_URL, { max: 2, idle_timeout: 20 });
+  const url = databaseUrl();
+  if (!url) throw new Error("A PostgreSQL database URL is not configured");
+  client ??= postgres(url, { max: 2, idle_timeout: 20 });
   return client;
 }
 
